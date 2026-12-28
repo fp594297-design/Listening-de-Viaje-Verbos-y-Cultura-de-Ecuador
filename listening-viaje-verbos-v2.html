@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listening de Viaje: Verbos y Cultura de Ecuador</title>
+  <style>
+    :root {
+      --bg: #f3f7f6;
+      --card: #ffffff;
+      --ink: #17212b;
+      --muted: #546473;
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --amber: #b45309;
+      --ok-bg: #dcfce7;
+      --ok: #166534;
+      --bad-bg: #fee2e2;
+      --bad: #991b1b;
+      --border: #d7e2e0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 860px; margin: 26px auto; padding: 0 16px 52px; }
+    .hero {
+      background: linear-gradient(135deg, #0f766e, #1d4ed8);
+      color: #fff;
+      padding: 24px 26px;
+      border-radius: 16px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .hero p { margin: 0; opacity: 0.94; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-ghost { background: #e3ecea; color: var(--ink); }
+    .btn-ghost:hover { background: #d2e0dd; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e6f4f1;
+      color: var(--teal-dark);
+    }
+    .tag.scene { background: #fef3c7; color: var(--amber); }
+    .audio-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: #f4f8f7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0 14px;
+    }
+    .choices { display: grid; gap: 8px; }
+    .choice-btn {
+      text-align: left;
+      background: #f9fbfb;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.96rem;
+      cursor: pointer;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--teal); background: #effaf7; }
+    .choice-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .choice-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+    .feedback {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.92rem;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok); }
+    .feedback.bad { background: var(--bad-bg); color: var(--bad); }
+    .transcript {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      font-size: 0.94rem;
+      color: var(--ink);
+      display: none;
+    }
+    .transcript.show { display: block; }
+    .culture-box {
+      margin-top: 22px;
+      border-top: 3px solid var(--teal);
+    }
+    .q-block {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .nav { display: flex; justify-content: space-between; margin-top: 16px; gap: 10px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #0f172a; color: #fff; padding: 10px 16px;
+      border-radius: 10px; font-size: 0.9rem; opacity: 0; transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Listening de Viaje: Verbos y Cultura de Ecuador</h1>
+      <p>Nivel A1–A2 (rumbo a B1). Escucha cada pista sencilla, practica los 4 tiempos verbales y termina con un audio sobre Ecuador.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="stats">
+        <span class="pill" id="progPill">Pista 1 / 12</span>
+        <span class="pill" id="scorePill">Puntos: 0</span>
+        <span class="pill" id="levelPill">Nivel: A1–A2 / B1</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-ghost" id="shareBtn" type="button">Copiar enlace</button>
+        <button class="btn btn-ghost" id="resetBtn" type="button">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="card" id="card"></div>
+
+    <div class="nav">
+      <button class="btn btn-ghost" id="prevBtn" type="button">Anterior</button>
+      <button class="btn btn-primary" id="nextBtn" type="button">Siguiente pista</button>
+    </div>
+
+    <div class="card culture-box" id="cultureCard">
+      <div class="meta">
+        <span class="tag scene">Actividad final</span>
+        <span class="tag">Cultura de Ecuador</span>
+        <span class="tag">Listening corto</span>
+      </div>
+      <h2 style="margin:4px 0 6px; font-size:1.3rem;">Lectura y audio: Un viaje por la cultura de Ecuador</h2>
+      <p style="color:var(--muted); margin:0 0 10px;">
+        Escucha el texto breve sobre Ecuador y responde las preguntas para repasar verbos en Presente, Pretérito, Futuro y Condicional.
+      </p>
+      <div class="audio-box">
+        <button class="btn btn-primary" id="playCultureBtn" type="button">Escuchar texto de Ecuador</button>
+        <button class="btn btn-ghost" id="slowCultureBtn" type="button">Escuchar lento (0.75x)</button>
+        <button class="btn btn-ghost" id="stopAudioBtn" type="button">Detener</button>
+        <button class="btn btn-ghost" id="trCultureBtn" type="button">Mostrar texto</button>
+      </div>
+      <div class="transcript" id="cultureTranscript">
+        Ecuador es un país pequeño pero muy diverso. En la costa, en la sierra, en la Amazonía y en las Islas Galápagos la gente habla español con cariño y comparte platos como el encebollado o el locro de papa. Ayer visitamos un mercado artesanal en Otavalo y compramos sombreros de paja toquilla. Mañana conoceremos el Centro Histórico de Quito. Si tienes tiempo, te gustaría probar un café de altura y escuchar música tradicional.
+      </div>
+
+      <div class="q-block" data-cq="0">
+        <p style="font-weight:600; margin:0 0 8px;">1. ¿Qué hicieron los viajeros ayer en Otavalo?</p>
+        <div class="choices">
+          <button class="choice-btn" data-opt="0">Visitaron un mercado y compraron sombreros (Pretérito)</button>
+          <button class="choice-btn" data-opt="1">Van a comprar sombreros el próximo año (Futuro)</button>
+          <button class="choice-btn" data-opt="2">Venden sombreros todos los días (Presente)</button>
+        </div>
+        <div class="feedback" id="cfb0"></div>
+      </div>
+
+      <div class="q-block" data-cq="1">
+        <p style="font-weight:600; margin:0 0 8px;">2. ¿Qué verbo expresa un plan para mañana?</p>
+        <div class="choices">
+          <button class="choice-btn" data-opt="0">habla</button>
+          <button class="choice-btn" data-opt="1">conoceremos</button>
+          <button class="choice-btn" data-opt="2">gustaría</button>
+        </div>
+        <div class="feedback" id="cfb1"></div>
+      </div>
+
+      <div class="q-block" data-cq="2">
+        <p style="font-weight:600; margin:0 0 8px;">3. ¿Qué tiempo verbal es "gustaría" en la frase final?</p>
+        <div class="choices">
+          <button class="choice-btn" data-opt="0">Presente</button>
+          <button class="choice-btn" data-opt="1">Pretérito</button>
+          <button class="choice-btn" data-opt="2">Condicional</button>
+        </div>
+        <div class="feedback" id="cfb2"></div>
+      </div>
+    </div>
+
+    <div class="card" style="font-size:0.9rem; color:var(--muted);">
+      <strong>Nota sobre el audio:</strong> usa la voz en español del navegador (<em>Web Speech API</em>). Si no hay voz en español disponible, usa <em>Mostrar transcripción</em> o <em>Mostrar texto</em>.
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Enlace copiado</div>
+
+  <script>
+    const ITEMS = [
+      { id: 0, scene: "Aeropuerto", tense: "Presente", verb: "abrir (regular)",
+        spoken: "Hola, ¿a qué hora abre la puerta del avión?",
+        question: "¿Qué significa 'abre' en esta pregunta?",
+        options: [
+          "Es una pregunta sobre el momento actual (Presente)",
+          "El avión ya salió ayer (Pretérito)",
+          "Es una idea imaginaria (Condicional)",
+          "Es un viaje del año pasado"
+        ],
+        answer: 0,
+        tip: "Fácil: 'abre' es Presente del verbo abrir. Se usa para horarios de hoy." },
+      { id: 1, scene: "Hotel", tense: "Pretérito", verb: "reservar (regular)",
+        spoken: "Ayer reservé una habitación doble con vista al mar por tres noches.",
+        question: "¿En qué momento ocurrió la reserva?",
+        options: ["Hoy en la mañana", "En el pasado terminado (Pretérito)", "La próxima semana", "Solo si hay oferta"],
+        answer: 1, tip: "'Reservé' es Pretérito indefinido regular (yo)." },
+      { id: 2, scene: "Transporte", tense: "Futuro", verb: "salir (irregular)",
+        spoken: "El tren saldrá a las siete y media de la mañana.",
+        question: "¿Qué expresa 'saldrá'?",
+        options: ["Un retraso pasado", "Una salida programada en el futuro", "Una duda sobre el boleto", "Un hábito diario"],
+        answer: 1, tip: "'Saldrá' es Futuro simple irregular de 'salir'." },
+      { id: 3, scene: "Restaurante", tense: "Condicional", verb: "poder (irregular)",
+        spoken: "¿Podría traerme el menú y un vaso con agua, por favor?",
+        question: "¿Por qué se usa 'podría' en este contexto de viaje?",
+        options: ["Para pedir con cortesía (Condicional)", "Para contar una anécdota de ayer", "Para dar una orden estricta", "Para hablar de un plan fijo"],
+        answer: 0, tip: "'Podría' es Condicional y sirve para pedir con amabilidad." },
+      { id: 4, scene: "Calles", tense: "Pretérito", verb: "perder (irregular)",
+        spoken: "Nos perdimos cerca de la plaza, pero una señora nos ayudó.",
+        question: "Identifica el tiempo verbal principal:",
+        options: ["Presente", "Pretérito", "Futuro", "Condicional"],
+        answer: 1, tip: "'Perdimos' y 'ayudó' son acciones pasadas terminadas." },
+      { id: 5, scene: "Compras", tense: "Condicional", verb: "costar (irregular)",
+        spoken: "¿Cuánto costaría enviar esta caja a casa?",
+        question: "¿Qué indica 'costaría'?",
+        options: ["Una consulta aproximada (Condicional)", "Un precio ya pagado", "Un descuento seguro", "Una regla"],
+        answer: 0, tip: "'Costaría' es Condicional irregular de 'costar'." },
+      { id: 6, scene: "Excursiones", tense: "Futuro", verb: "conocer (regular)",
+        spoken: "Mañana conoceremos el centro histórico y subiremos al mirador.",
+        question: "¿Qué oración resume mejor lo que escuchaste?",
+        options: ["Ya visitaron el mirador", "Visitarán el centro y el mirador mañana", "No saben si irán", "Caminan ahí todos los días"],
+        answer: 1, tip: "'Conoceremos' y 'subiremos' indican planes futuros." },
+      { id: 7, scene: "Farmacia", tense: "Presente", verb: "tener (irregular)",
+        spoken: "Tengo dolor de cabeza desde el vuelo, ¿me recomienda algo?",
+        question: "¿Qué tipo de verbo es 'tengo' en Presente?",
+        options: ["Regular (-er)", "Irregular en 1.ª persona (tener)", "Futuro compuesto", "Pretérito imperfecto"],
+        answer: 1, tip: "'Tengo' cambia su raíz en la 1.ª persona del Presente." },
+      { id: 8, scene: "Migración", tense: "Pretérito", verb: "traer (irregular)",
+        spoken: "Solo traje ropa personal y un cargador.",
+        question: "¿Qué significa 'traje' aquí?",
+        options: ["Un abrigo elegante", "Pasado del verbo 'traer' (yo)", "Futuro del verbo 'trazar'", "Condicional de 'tratar'"],
+        answer: 1, tip: "'Traje' es Pretérito irregular de 'traer'." },
+      { id: 9, scene: "Alquiler", tense: "Condicional", verb: "preferir (irregular)",
+        spoken: "Preferiríamos un auto pequeño si hay disponible.",
+        question: "¿Cuál es el infinitivo y tiempo de 'preferiríamos'?",
+        options: ["preferir - Condicional", "prevenir - Futuro", "preferir - Presente", "pedir - Pretérito"],
+        answer: 0, tip: "'Preferiríamos' expresa una preferencia cortés." },
+      { id: 10, scene: "Ciudad", tense: "Futuro", verb: "haber (irregular)",
+        spoken: "Hoy habrá desfile en el centro; salgan temprano.",
+        question: "¿Qué tiempo verbal es 'habrá'?",
+        options: ["Presente", "Pretérito", "Futuro", "Condicional"],
+        answer: 2, tip: "'Habrá' es Futuro impersonal de 'haber'." },
+      { id: 11, scene: "Despedida", tense: "Presente", verb: "volver (irregular)",
+        spoken: "Nos encanta esta ciudad; seguro volvemos el próximo año.",
+        question: "¿Qué función cumple 'volvemos' en la frase?",
+        options: ["Presente con valor de plan cercano", "Acción terminada ayer", "Condicional de cortesía", "Imperativo negativo"],
+        answer: 0, tip: "En español cotidiano, el Presente puede hablar de planes cercanos." }
+    ];
+
+    const CULTURE_ANSWERS = [
+      { ans: 0, tip: "En el audio dice: 'Ayer visitamos un mercado artesanal... y compramos sombreros'." },
+      { ans: 1, tip: "'Conoceremos' está en Futuro para el plan de mañana." },
+      { ans: 2, tip: "'Gustaría' es Condicional." }
+    ];
+
+    const state = { index: 0, score: 0, answered: {}, cultureAns: {}, showTranscript: false, showCultureText: false };
+
+    function loadHash() {
+      try {
+        const m = location.hash.match(/a=([^&]+)/);
+        if (!m) return;
+        const p = JSON.parse(atob(decodeURIComponent(m[1])));
+        if (typeof p.i === "number") state.index = Math.max(0, Math.min(ITEMS.length - 1, p.i));
+        if (typeof p.s === "number") state.score = p.s;
+        if (p.ans && typeof p.ans === "object") state.answered = p.ans;
+        if (p.c && typeof p.c === "object") state.cultureAns = p.c;
+      } catch (_) {}
+    }
+
+    function saveHash() {
+      const payload = btoa(JSON.stringify({ i: state.index, s: state.score, ans: state.answered, c: state.cultureAns }));
+      history.replaceState(null, "", "#a=" + encodeURIComponent(payload));
+    }
+
+    function speak(text, rate = 1.0) {
+      if (!("speechSynthesis" in window)) {
+        state.showTranscript = true;
+        render();
+        showToast("Tu navegador no soporta voz; se mostró el texto");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "es-ES";
+      u.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+      if (esVoice) u.voice = esVoice;
+      window.speechSynthesis.speak(u);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    function renderCulture() {
+      const tr = document.getElementById("cultureTranscript");
+      tr.classList.toggle("show", state.showCultureText);
+      document.getElementById("trCultureBtn").textContent = state.showCultureText ? "Ocultar texto" : "Mostrar texto";
+
+      document.querySelectorAll(".q-block").forEach(block => {
+        const qIdx = Number(block.dataset.cq);
+        const prev = state.cultureAns[qIdx];
+        const info = CULTURE_ANSWERS[qIdx];
+        block.querySelectorAll(".choice-btn").forEach(btn => {
+          const opt = Number(btn.dataset.opt);
+          btn.disabled = Boolean(prev);
+          btn.classList.remove("correct", "wrong");
+          if (prev) {
+            if (opt === info.ans) btn.classList.add("correct");
+            else if (opt === prev.choice && !prev.correct) btn.classList.add("wrong");
+          }
+        });
+        const fb = document.getElementById("cfb" + qIdx);
+        fb.className = "feedback";
+        if (prev) {
+          fb.classList.add("show", prev.correct ? "ok" : "bad");
+          fb.textContent = prev.correct ? `¡Correcto! ${info.tip}` : `Revisa: ${info.tip}`;
+        }
+      });
+    }
+
+    function render() {
+      const item = ITEMS[state.index];
+      const prev = state.answered[item.id];
+      document.getElementById("progPill").textContent = `Pista ${state.index + 1} / ${ITEMS.length}`;
+      document.getElementById("scorePill").textContent = `Puntos: ${state.score}`;
+
+      const fbCls = prev ? (prev.correct ? "feedback show ok" : "feedback show bad") : "feedback";
+      const fbTxt = prev
+        ? (prev.correct ? `¡Muy bien! ${item.tip}` : `Respuesta correcta: "${item.options[item.answer]}". ${item.tip}`)
+        : "";
+
+      document.getElementById("card").innerHTML = `
+        <div class="meta">
+          <span class="tag scene">${item.scene}</span>
+          <span class="tag">${item.tense}</span>
+          <span class="tag">Verbo: ${item.verb}</span>
+        </div>
+        <div class="audio-box">
+          <button class="btn btn-primary" id="playBtn" type="button">Escuchar pista</button>
+          <button class="btn btn-ghost" id="slowBtn" type="button">Escuchar lento (0.75x)</button>
+          <button class="btn btn-ghost" id="trBtn" type="button">${state.showTranscript ? "Ocultar transcripción" : "Mostrar transcripción"}</button>
+        </div>
+        <div class="transcript ${state.showTranscript ? "show" : ""}">"${item.spoken}"</div>
+        <p style="font-weight:600; margin:12px 0 10px;">${item.question}</p>
+        <div class="choices">
+          ${item.options.map((opt, idx) => {
+            let cls = "choice-btn";
+            if (prev) {
+              if (idx === item.answer) cls += " correct";
+              else if (idx === prev.choice && !prev.correct) cls += " wrong";
+            }
+            return `<button class="${cls}" data-idx="${idx}" ${prev ? "disabled" : ""}>${opt}</button>`;
+          }).join("")}
+        </div>
+        <div class="${fbCls}">${fbTxt}</div>
+      `;
+
+      document.getElementById("playBtn").addEventListener("click", () => speak(item.spoken, 1.0));
+      document.getElementById("slowBtn").addEventListener("click", () => speak(item.spoken, 0.75));
+      document.getElementById("trBtn").addEventListener("click", () => {
+        state.showTranscript = !state.showTranscript;
+        render();
+      });
+
+      document.querySelectorAll("#card .choice-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const ok = idx === item.answer;
+          state.answered[item.id] = { choice: idx, correct: ok };
+          if (ok) state.score += 10;
+          saveHash();
+          render();
+        });
+      });
+
+      document.getElementById("prevBtn").disabled = state.index === 0;
+      document.getElementById("nextBtn").textContent = state.index === ITEMS.length - 1 ? "Ver resumen" : "Siguiente pista";
+      renderCulture();
+    }
+
+    document.querySelectorAll(".q-block .choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const block = btn.closest(".q-block");
+        const qIdx = Number(block.dataset.cq);
+        const opt = Number(btn.dataset.opt);
+        const ok = opt === CULTURE_ANSWERS[qIdx].ans;
+        state.cultureAns[qIdx] = { choice: opt, correct: ok };
+        if (ok) state.score += 10;
+        saveHash();
+        render();
+      });
+    });
+
+    const cultureText = document.getElementById("cultureTranscript").textContent.trim();
+    document.getElementById("playCultureBtn").addEventListener("click", () => speak(cultureText, 1.0));
+    document.getElementById("slowCultureBtn").addEventListener("click", () => speak(cultureText, 0.75));
+    document.getElementById("stopAudioBtn").addEventListener("click", () => window.speechSynthesis?.cancel());
+    document.getElementById("trCultureBtn").addEventListener("click", () => {
+      state.showCultureText = !state.showCultureText;
+      renderCulture();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (state.index > 0) { window.speechSynthesis?.cancel(); state.index -= 1; saveHash(); render(); }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      window.speechSynthesis?.cancel();
+      if (state.index < ITEMS.length - 1) {
+        state.index += 1; saveHash(); render();
+      } else {
+        const okItems = Object.values(state.answered).filter(x => x.correct).length;
+        const okCulture = Object.values(state.cultureAns).filter(x => x.correct).length;
+        document.getElementById("card").innerHTML = `
+          <h2>¡Actividad completada!</h2>
+          <p>Pistas de viaje: <strong>${okItems} / ${ITEMS.length}</strong> · Cultura de Ecuador: <strong>${okCulture} / 3</strong> · Total: <strong>${state.score} puntos</strong>.</p>
+          <p style="color:var(--muted);">Puedes seguir practicando en la sección de Ecuador abajo o usar <em>Reiniciar</em>.</p>
+        `;
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      window.speechSynthesis?.cancel();
+      state.index = 0; state.score = 0; state.answered = {}; state.cultureAns = {};
+      state.showTranscript = false; state.showCultureText = false;
+      history.replaceState(null, "", location.pathname + location.search);
+      render();
+    });
+
+    document.getElementById("shareBtn").addEventListener("click", async () => {
+      saveHash();
+      try {
+        await navigator.clipboard.writeText(location.href);
+        showToast("Enlace copiado al portapapeles");
+      } catch (_) {
+        showToast("Copia la URL desde la barra del navegador");
+      }
+    });
+
+    loadHash();
+    render();
+  </script>
+</body>
+</html>
